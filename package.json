@@ -1,0 +1,15 @@
+{
+  "name": "trento-segnala",
+  "version": "1.0.0",
+  "description": "Backend Node.js per il progetto Trento Segnala",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^5.0.1",
+    "mongoose": "^8.9.0"
+  }
+}
