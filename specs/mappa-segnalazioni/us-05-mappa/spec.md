@@ -61,7 +61,7 @@ GET /api/v1/segnalazioni
 - Messaggio localizzato se la lista è vuota (UC-03, eccezione 1)
 - Selettore lingua it/en con vue-i18n; i filtri attivi restano invariati al cambio lingua
 - Colori delle classi, sempre accompagnati da legenda ed etichetta testuale (RNF8):
-  Critica #B71C1C · Alta #E65100 · Media #F9A825 · Bassa #1565C0
+  Critica #B71C1C (rosso) · Alta #E65100 (arancione) · Media #F9A825 (giallo) · Bassa #616161 (grigio)
 
 Nuove dipendenze:
 - backend (sviluppo): autocannon (test di carico, AC-US05-04)
