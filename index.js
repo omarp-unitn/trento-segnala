@@ -1,18 +1,11 @@
-import express from "express";
 import mongoose from "mongoose";
 import dotenv from "dotenv";
+import app from "./src/app.js";
 
 dotenv.config();
 
-const app = express();
 const PORT = process.env.PORT || 3000;
 const DB_URL = process.env.DB_URL;
-
-app.use(express.json());
-
-app.get("/", (req, res) => {
-  res.json({ status: "ok" });
-});
 
 async function startServer() {
   try {
