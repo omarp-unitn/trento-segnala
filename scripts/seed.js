@@ -10,7 +10,7 @@ if (!DB_URI) {
   process.exit(1);
 }
 
-const datiDiProva = [
+export const datiDiProva = [
   {
     _id: new mongoose.Types.ObjectId("64a2f1c8e4b0000000000001"),
     categoria: "Buca stradale",

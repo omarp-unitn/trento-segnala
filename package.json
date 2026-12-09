@@ -8,6 +8,10 @@
     "start": "node index.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js"
   },
+  "jest": {
+    "roots": ["<rootDir>/tests"],
+    "testTimeout": 20000
+  },
   "dependencies": {
     "dotenv": "^16.4.7",
     "express": "^5.0.1",
