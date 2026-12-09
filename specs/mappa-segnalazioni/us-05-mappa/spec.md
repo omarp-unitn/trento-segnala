@@ -65,7 +65,8 @@ GET /api/v1/segnalazioni
 
 Nuove dipendenze:
 - backend (sviluppo): autocannon (test di carico, AC-US05-04)
-- frontend: vue, vite, @vitejs/plugin-vue, leaflet, vue-i18n
+- frontend: vue, leaflet, vue-i18n
+- frontend (sviluppo): vite, @vitejs/plugin-vue, vitest, @vue/test-utils, jsdom (build e test dei componenti)
 
 ## 5. Scenari Given-When-Then
 
