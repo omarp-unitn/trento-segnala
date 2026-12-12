@@ -18,6 +18,6 @@ const segnalazioneSchema = new mongoose.Schema({
 
 segnalazioneSchema.index({ stato: 1, categoria: 1, circoscrizione: 1, classePriorita: 1 });
 
-const Segnalazione = mongoose.model("Segnalazione", segnalazioneSchema);
+const Segnalazione = mongoose.model("Segnalazione", segnalazioneSchema, "segnalazioni");
 
 export default Segnalazione;
