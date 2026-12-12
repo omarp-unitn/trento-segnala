@@ -58,6 +58,11 @@ const visibili = [
 
 const COLORI = { Critica: '#B71C1C', Alta: '#E65100', Media: '#F9A825', Bassa: '#616161' }
 
+const rgb = hex => {
+  const n = parseInt(hex.slice(1), 16)
+  return `rgb(${n >> 16}, ${(n >> 8) & 255}, ${n & 255})`
+}
+
 const rispondi = dati =>
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true, json: async () => dati }))
 
@@ -101,9 +106,12 @@ describe('MapView (AC-US05-01, UC-03, RNF8)', () => {
 
     const legenda = wrapper.find('[data-test="legenda"]')
     expect(legenda.exists()).toBe(true)
+    const voci = legenda.findAll('li')
+    expect(voci).toHaveLength(CLASSI.length)
     for (const classe of CLASSI) {
-      expect(legenda.text()).toContain(messages.it.classi[classe])
-      expect(legenda.html()).toContain(COLORI[classe])
+      const voce = voci.find(v => v.text().includes(messages.it.classi[classe]))
+      expect(voce).toBeDefined()
+      expect(voce.find('span').element.style.backgroundColor).toBe(rgb(COLORI[classe]))
     }
   })
 
