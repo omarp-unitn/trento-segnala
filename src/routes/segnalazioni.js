@@ -30,15 +30,8 @@ router.get("/", async (req, res) => {
     if (classePriorita !== undefined) filter.classePriorita = classePriorita;
     if (circoscrizione !== undefined) filter.circoscrizione = circoscrizione;
 
-    const segnalazioni = await Segnalazione.find(filter).select("-autore -__v");
-
-    const result = segnalazioni.map(s => {
-      const obj = s.toObject();
-      obj.id = obj._id.toString();
-      delete obj._id;
-      return obj;
-    });
-
+    const segnalazioni = await Segnalazione.find(filter).select("-autore -__v").lean();
+    const result = segnalazioni.map(({ _id, ...resto }) => ({ id: _id.toString(), ...resto }));
     res.json(result);
   } catch (err) {
     res.status(500).json({ error: "Errore interno del server" });
