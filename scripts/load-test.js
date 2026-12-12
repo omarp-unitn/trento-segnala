@@ -28,7 +28,7 @@ function generaSegnalazioni(n) {
 
 async function main() {
   if (!process.env.DB_URL_TEST) throw new Error("DB_URL_TEST non definito in .env");
-  await mongoose.connect(process.env.DB_URL_TEST);
+  await mongoose.connect(process.env.DB_URL_TEST, { compressors: ["zlib"] });
   await Segnalazione.deleteMany({});
   await Segnalazione.insertMany(generaSegnalazioni(N_SEGNALAZIONI));
   console.log(`${N_SEGNALAZIONI} segnalazioni inserite nel database di test.`);

@@ -10,7 +10,7 @@ const DB_URL = process.env.DB_URL;
 async function startServer() {
   try {
     if (DB_URL) {
-      await mongoose.connect(DB_URL);
+      await mongoose.connect(process.env.DB_URL, { compressors: ["zlib"] });
       console.log("Connesso a MongoDB");
     } else {
       console.warn("ATTENZIONE: DB_URL non definito in .env");
