@@ -80,7 +80,6 @@ Inoltre:
 
 ## 7. Dove Trovare Requisiti e Artefatti
 
-- **Specifiche di progetto (D1)**: `docs/D1.pdf`.
 - **Requisiti strutturati, attori, RF, RNF, UC, BR e Product Backlog**: `docs/requirements.md`.
 - **Intent, spec, contratto API e plan di ogni User Story**: `specs/<epic>/intent.md`, `specs/<epic>/<us-id>-<nome>/spec.md`, `oas3.yaml`, `plan.md`.
 - **Modello dati e architettura**: `docs/data-model.md`, `docs/architecture.md`.

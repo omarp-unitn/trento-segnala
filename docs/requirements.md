@@ -22,7 +22,7 @@ Il sistema coinvolge cinque categorie di utenti umani e un attore di sistema:
 Organizzati per area funzionale, completati dalle relative regole di dominio (BR-*):
 
 ### Accesso e Profilo
-- **RF1 – Accesso al sistema**: Accesso per cittadini, operatori, uffici tecnici e amministratori tramite credenziali registrate o servizio di autenticazione esterno, con riconoscimento del ruolo e blocco delle funzioni non autorizzate.
+- **RF1 – Accesso al sistema**: Accesso per cittadini, operatori, uffici tecnici e amministratori tramite credenziali registrate, con riconoscimento del ruolo e blocco delle funzioni non autorizzate.
 - **RF2 – Registrazione e profilo del cittadino**: Creazione del profilo da cittadino da parte di un visitatore (almeno nome, cognome ed email univoca), attivato solo dopo la conferma dell'email; consultazione e modifica di dati e preferenze di notifica.
 
 ### Segnalazioni
@@ -164,7 +164,7 @@ La tabella seguente elenca le User Story (US) definite in D1, i riferimenti a re
 
 | ID User Story | Titolo US | RF Collegati | UC Collegati | Issue GitHub |
 | :--- | :--- | :--- | :--- | :--- |
-| **US-01** | Accesso con il metodo preferito | RF1 | UC-01 | **Issue #2** |
+| **US-01** | Accesso con email e password | RF1 | UC-01 | **Issue #2** |
 | **US-02** | Registrazione | RF2 | UC-02 | *Non ancora creata* |
 | **US-03** | Segnalare un problema dalla strada | RF3, RNF8, RNF9 | UC-04 | *Non ancora creata* |
 | **US-04** | Confermare invece di duplicare | RF5, RF15 | UC-04, UC-05 | *Non ancora creata* |
