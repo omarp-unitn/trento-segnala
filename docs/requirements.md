@@ -1,6 +1,6 @@
 # Documento dei Requisiti – Trento Segnala
 
-Documento generato a partire dal documento di specifica D1 (`docs/D1.pdf`) e dalle Issue GitHub del repository (`gh issue list`).
+Documento generato a partire dal documento di specifica D1 e dalle Issue GitHub del repository (`gh issue list`).
 
 ---
 
@@ -22,7 +22,7 @@ Il sistema coinvolge cinque categorie di utenti umani e un attore di sistema:
 Organizzati per area funzionale, completati dalle relative regole di dominio (BR-*):
 
 ### Accesso e Profilo
-- **RF1 – Accesso al sistema**: Accesso per cittadini, operatori, uffici tecnici e amministratori tramite credenziali registrate o servizio di autenticazione esterno, con riconoscimento del ruolo e blocco delle funzioni non autorizzate.
+- **RF1 – Accesso al sistema**: Accesso per cittadini, operatori, uffici tecnici e amministratori tramite credenziali registrate, con riconoscimento del ruolo e blocco delle funzioni non autorizzate.
 - **RF2 – Registrazione e profilo del cittadino**: Creazione del profilo da cittadino da parte di un visitatore (almeno nome, cognome ed email univoca), attivato solo dopo la conferma dell'email; consultazione e modifica di dati e preferenze di notifica.
 
 ### Segnalazioni
@@ -121,6 +121,11 @@ Organizzati per area funzionale, completati dalle relative regole di dominio (BR
 
 - Un cittadino può creare al massimo 20 segnalazioni per giorno solare; le conferme non sono conteggiate.
 
+**Circoscrizioni**
+
+Le 12 circoscrizioni del Comune di Trento, usate per i filtri della mappa (RF4) e per il calcolo dell'IC (BR-04):
+1 Gardolo, 2 Meano, 3 Bondone, 4 Sardagna, 5 Ravina-Romagnano, 6 Argentario, 7 Povo, 8 Mattarello, 9 Villazzano, 10 Oltrefersina, 11 San Giuseppe-Santa Chiara, 12 Centro storico-Piedicastello.
+
 ---
 
 ## 3. Requisiti Non Funzionali (RNF)
@@ -158,13 +163,60 @@ Organizzati per area funzionale, completati dalle relative regole di dominio (BR
 
 ---
 
-## 5. Indice del Product Backlog e Tracciabilità con le Issue GitHub
+### 5.1 User Story
+
+**US-01 – Accesso con email e password** (RF1, RNF7; UC-01) – modificata da CH-TS-03
+Come cittadino o dipendente comunale, voglio accedere con la mia email e la mia password, in modo da usare le funzioni previste per il mio ruolo.
+- AC-US01-01: La schermata di accesso richiede email e password, entrambe obbligatorie.
+- AC-US01-02: Dopo l'accesso, ogni ruolo vede la propria schermata principale (per i ruoli diversi dal cittadino, un'area dedicata che le user story successive completeranno).
+- AC-US01-03: Con credenziali errate viene mostrato un messaggio di errore; dopo 5 tentativi falliti l'account è bloccato per 15 minuti.
+
+**US-02 – Registrazione** (RF2; UC-02)
+Come visitatore, voglio registrarmi con pochi dati, in modo da poter inviare segnalazioni.
+- AC-US02-01: Sono obbligatori nome, cognome, email, password e accettazione dell'informativa privacy.
+- AC-US02-02: Un'email già registrata viene rifiutata con un messaggio che propone l'accesso.
+- AC-US02-03: Il profilo diventa attivo solo dopo l'apertura del collegamento ricevuto via email.
+
+**US-03 – Segnalare un problema dalla strada** (RF3, RNF8, RNF9; UC-04)
+Come cittadino, voglio inviare una segnalazione con foto e posizione dal mio smartphone, in modo che il Comune sappia esattamente dove intervenire.
+- AC-US03-01: La posizione viene proposta dal dispositivo e può essere spostata sulla mappa.
+- AC-US03-02: Una posizione fuori dal Comune di Trento impedisce l'invio.
+- AC-US03-03: Categoria e descrizione sono obbligatorie; si possono allegare da 0 a 3 foto.
+- AC-US03-04: Dopo l'invio vengono mostrati il numero della segnalazione e lo stato «Inviata».
+- AC-US03-05: Un nuovo utente completa l'invio in non più di 2 minuti e 5 schermate (RNF9).
+- AC-US03-06: Il modulo di segnalazione si può compilare e inviare usando solo la tastiera e con uno screen reader (RNF8).
+
+**US-04 – Confermare invece di duplicare** (RF5, RF15; UC-04, UC-05)
+Come cittadino, voglio sapere se il problema è già stato segnalato e poterlo confermare, in modo da dargli più peso senza creare un doppione.
+- AC-US04-01: Dopo la scelta della categoria vengono mostrate le segnalazioni aperte della stessa categoria entro 50 m.
+- AC-US04-02: Il pulsante «Segnala anche tu» registra una conferma e aggiorna l'IC entro 1 minuto.
+- AC-US04-03: Un cittadino non può confermare due volte la stessa segnalazione né confermare la propria.
+- AC-US04-04: Le conferme non modificano l'IP né la classe di priorità.
+
+**US-05 – Vedere i problemi del mio quartiere** (RF4, RNF2, RNF10; UC-03)
+Come cittadino o visitatore, voglio consultare la mappa delle segnalazioni filtrando per zona e categoria, in modo da sapere cosa è già stato segnalato e cosa è stato risolto.
+- AC-US05-01: La mappa mostra solo segnalazioni validate, colorate per classe di priorità.
+- AC-US05-02: I filtri per categoria, stato, classe e circoscrizione si possono combinare.
+- AC-US05-03: Nel dettaglio non compare alcun dato personale dell'autore.
+- AC-US05-04: Con i filtri applicati, la mappa si carica entro 2 secondi (RNF2).
+- AC-US05-05: La mappa e i filtri sono disponibili in italiano e in inglese, e la lingua si può cambiare in qualsiasi momento (RNF10).
+
+**US-07 – Lavorare prima sui problemi più gravi** (RF6, RF7, RF15, RNF2; UC-07, UC-14)
+Come operatore comunale, voglio una coda ordinata per indice di priorità, in modo da occuparmi subito delle segnalazioni più pericolose.
+- AC-US07-01: La coda è ordinata per IP decrescente; a parità di IP viene prima quella con IC più alto e, a parità anche di IC, la più vecchia.
+- AC-US07-02: Una segnalazione con pericolo immediato confermato è in classe Critica indipendentemente dal punteggio.
+- AC-US07-03: Le segnalazioni oltre il tempo di presa in carico della propria classe sono evidenziate.
+- AC-US07-04: Il dettaglio mostra il valore di G, S, A, L e il punteggio finale, oltre all'IC e al numero di conferme.
+- AC-US07-05: La coda si apre entro 2 secondi anche con 200 utenti attivi contemporaneamente (RNF2).
+
+
+## 5.2 Indice del Product Backlog e Tracciabilità con le Issue GitHub
 
 La tabella seguente elenca le User Story (US) definite in D1, i riferimenti a requisiti e casi d'uso, e il numero della **Issue GitHub** associata nel repository (`gh issue list`).
 
 | ID User Story | Titolo US | RF Collegati | UC Collegati | Issue GitHub |
 | :--- | :--- | :--- | :--- | :--- |
-| **US-01** | Accesso con il metodo preferito | RF1 | UC-01 | **Issue #2** |
+| **US-01** | Accesso con email e password | RF1 | UC-01 | **Issue #2** |
 | **US-02** | Registrazione | RF2 | UC-02 | *Non ancora creata* |
 | **US-03** | Segnalare un problema dalla strada | RF3, RNF8, RNF9 | UC-04 | *Non ancora creata* |
 | **US-04** | Confermare invece di duplicare | RF5, RF15 | UC-04, UC-05 | *Non ancora creata* |
