@@ -1,35 +1,95 @@
 # AGENTS.md – Guida per le sessioni OpenCode (Trento Segnala)
 
-Questo file definisce le convenzioni, i vincoli e le linee guida per gli agenti OpenCode nelle future sessioni di sviluppo del progetto **Trento Segnala**.
+Questo file definisce le convenzioni, i vincoli e le linee guida per gli agenti OpenCode nelle sessioni di sviluppo del progetto **Trento Segnala**.
 
 ---
 
 ## 1. Stack Tecnologico
 
-- **Backend**: Node.js, Express 5, MongoDB (Mongoose), JWT.
-- **Frontend**: Vue 3, Vite, Leaflet + OpenStreetMap.
-- **Test**: Jest, Supertest.
+- **Backend**: Node.js (ES Modules), Express 5, MongoDB Atlas con Mongoose; JWT previsto per l'autenticazione (US-01).
+- **Frontend** (`frontend/`): Vue 3, Vite, Leaflet + OpenStreetMap, vue-i18n (it/en).
+- **Test**: Jest + Supertest (backend), Vitest + @vue/test-utils + jsdom (frontend), autocannon (test di carico).
 
 ---
 
 ## 2. Vincoli Espliciti
 
-1. **Non inventare requisiti o regole di dominio**: Tutte le specifiche funzionali, non funzionali, i casi d'uso e le regole di calcolo (es. Indice di Priorità IP, Indice di Comunità IC, Livelli di Affidabilità) devono fare rigorosamente riferimento al documento D1 (`docs/D1.pdf`) e al documento dei requisiti (`docs/requirements.md`).
-2. **Nessun dettaglio architetturale non specificato**: Il codice applicativo non esiste ancora (tranne lo scheletro iniziale ove previsto); non inventare strutture di database, endpoint o componenti frontend non derivati direttamente dalle User Story e dai requisiti.
-3. **Tracciabilità con GitHub Issue**: Ogni User Story (US) e modifica significativa deve essere collegata alla relativa Issue GitHub (`gh issue list`) e tracciata nei documenti di specifica e nelle Pull Request.
+1. **Non inventare requisiti o regole di dominio**: specifiche funzionali, non funzionali, casi d'uso e regole di calcolo (es. Indice di Priorità IP, Indice di Comunità IC, Livelli di Affidabilità) devono fare riferimento al D1 (`docs/D1.pdf`) e a `docs/requirements.md`.
+2. **Nessun dettaglio architetturale non specificato**: non inventare strutture di database, endpoint o componenti non derivati dalle User Story, dalla spec e dal plan. Prima di modificare codice esistente, leggilo.
+3. **Tracciabilità con GitHub Issue**: ogni User Story e ogni modifica significativa è collegata alla relativa Issue (`gh issue list`) e tracciata nei documenti di specifica e nelle Pull Request.
+4. **Variabili d'ambiente**:
+   - non aprire né leggere il file `.env`, che contiene credenziali; per i nomi delle variabili consulta `.env.example`;
+   - il codice (server, test, script) carica `.env` a runtime con `dotenv.config()` senza argomenti; non caricare mai `.env.example` dal codice;
+   - test e script che scrivono o cancellano dati usano solo `DB_URL_TEST`, senza fallback su `DB_URL` o localhost.
+5. **Dipendenze**: non aggiungere dipendenze non elencate nella spec o nel plan e non cambiare le versioni di quelle esistenti; se ne serve una nuova, fermati e chiedi.
 
 ---
 
-## 3. Dove Trovare Requisiti e Artefatti
+## 3. Convenzioni del Codice
 
-- **Specifiche di Progetto (D1)**: `docs/D1.pdf` (documento ufficiale di Requirements Engineering).
-- **Requisiti strutturati, Attori, RF, RNF, UC e Product Backlog**: `docs/requirements.md`.
-- **Panoramica del progetto e Team**: `README.md`.
-- **Issue e Backlog di sviluppo**: GitHub Issues (`gh issue list`).
+### Modelli Mongoose
+- Indica sempre il nome della collezione come terzo argomento: `mongoose.model("Utente", schema, "utenti")`.
+- Le costanti di dominio (categorie, circoscrizioni, stati, classi) stanno in `shared/constants.js` e si importano da lì, sia nel backend sia nel frontend (alias `@shared`).
+
+### API
+- Gli endpoint sono sotto `/api/v1/`; `src/app.js` esporta l'app senza connessione né `listen`, che stanno in `index.js`.
+- Le risposte di errore sono `{ "error": "<messaggio>" }`, come lo schema `Error` di `oas3.yaml`.
+- Gli errori 500 usano un messaggio generico: non restituire mai `err.message` o lo stack trace.
+- La risposta contiene solo i campi dichiarati nello schema di `oas3.yaml`.
+
+### Frontend
+- I testi inseriti dagli utenti non vanno mai inseriti nell'HTML di Leaflet (`bindPopup`, `bindTooltip`, `divIcon`): si mostrano nei componenti Vue.
+- Le traduzioni stanno in `frontend/src/i18n/messages.js`; nessun testo visibile scritto direttamente nei componenti.
 
 ---
 
-## 4. Convenzioni per la Citazione degli Identificatori
+## 4. Esecuzione di un Task del Plan
+
+Quando ti viene chiesto di eseguire un task di un `plan.md`:
+- esegui solo quel task; non anticipare i task successivi;
+- modifica solo i file elencati nel task; se ne serve un altro, fermati e chiedi;
+- non modificare i test esistenti: il codice si adatta ai test, non il contrario;
+- non aggiungere dipendenze né cambiare versioni rispetto alla spec;
+- non eseguire comandi che dipendono dalla rete o dal carico (test di carico, seed) se il task non lo chiede esplicitamente;
+- alla fine esegui i comandi di verifica indicati nel task e riporta l'output; elenca i file creati o modificati e ogni decisione presa che non era scritta nella spec o nel plan.
+
+---
+
+## 5. Scrittura di un plan.md (plan mode)
+
+Ogni task del plan deve indicare:
+- i file da creare o modificare, con il percorso completo;
+- il contratto: nomi di funzioni, endpoint, props, eventi, attributi `data-test`, chiavi di traduzione, formati dei dati;
+- i criteri di accettazione (AC-USxx-yy) che il task copre;
+- il comando di verifica e il risultato atteso (es. "`npm test`: 3 test rossi con 404").
+
+Inoltre:
+- **frontend**: i test dei componenti si scrivono prima dei componenti e fissano il contratto; Leaflet e `fetch` vanno simulati; colori ed etichette vengono da un solo punto;
+- **test di carico**: indicare lo strumento, le metriche effettivamente disponibili e la soglia.
+
+---
+
+## 6. Comandi
+
+- `npm test` (radice): test di accettazione del backend su `DB_URL_TEST`.
+- `npm run test:load` (radice): test di carico; non eseguirlo, lo lancia il team.
+- `node scripts/seed.js`: dati di prova nel database di sviluppo; non eseguirlo, lo lancia il team.
+- `cd frontend && npm test`: test dei componenti; `npm run build`: build del frontend.
+
+---
+
+## 7. Dove Trovare Requisiti e Artefatti
+
+- **Specifiche di progetto (D1)**: `docs/D1.pdf`.
+- **Requisiti strutturati, attori, RF, RNF, UC, BR e Product Backlog**: `docs/requirements.md`.
+- **Intent, spec, contratto API e plan di ogni User Story**: `specs/<epic>/intent.md`, `specs/<epic>/<us-id>-<nome>/spec.md`, `oas3.yaml`, `plan.md`.
+- **Modello dati e architettura**: `docs/data-model.md`, `docs/architecture.md`.
+- **Panoramica del progetto e team**: `README.md`.
+- **Issue e backlog di sviluppo**: GitHub Issues (`gh issue list`).
+
+---
+
+## 8. Convenzioni per la Citazione degli Identificatori
 
 Nei messaggi, nei task, nei piani e nei commenti di codice, utilizzare sempre i prefissi standard definiti in D1:
 

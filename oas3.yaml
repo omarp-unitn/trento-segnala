@@ -1,0 +1,181 @@
+openapi: 3.0.3
+info:
+  title: Trento Segnala API
+  version: 1.0.0
+  description: API di Trento Segnala.
+servers:
+  - url: http://localhost:3000
+paths:
+  /api/v1/segnalazioni:
+    get:
+      summary: Consultazione delle segnalazioni validate
+      description: Restituisce l'elenco delle segnalazioni validate (stati visibili Validata, Assegnata, In lavorazione, Risolta) filtrate per categoria, stato, classe di priorità e circoscrizione. Nessuna autenticazione richiesta.
+      parameters:
+        - name: categoria
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - Voragine o dissesto stradale grave
+              - Albero o ramo pericolante
+              - Semaforo guasto
+              - Buca stradale
+              - Barriera architettonica
+              - Lampione spento
+              - Rifiuti abbandonati
+              - Verde non curato
+              - Graffiti
+        - name: stato
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - Validata
+              - Assegnata
+              - In lavorazione
+              - Risolta
+        - name: classePriorita
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - Critica
+              - Alta
+              - Media
+              - Bassa
+        - name: circoscrizione
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - Gardolo
+              - Meano
+              - Bondone
+              - Sardagna
+              - Ravina-Romagnano
+              - Argentario
+              - Povo
+              - Mattarello
+              - Villazzano
+              - Oltrefersina
+              - San Giuseppe-Santa Chiara
+              - Centro storico-Piedicastello
+      responses:
+        '200':
+          description: Elenco delle segnalazioni corrispondenti ai filtri (può essere vuoto).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Segnalazione'
+        '400':
+          description: Parametro di query non valido o valore fuori dagli elenchi ammessi (incluso l'uso di stati non visibili come Inviata, Respinta o Duplicata).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Errore interno del server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  schemas:
+    Segnalazione:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "64a2f1c8e4b0000000000001"
+        categoria:
+          type: string
+          enum:
+            - Voragine o dissesto stradale grave
+            - Albero o ramo pericolante
+            - Semaforo guasto
+            - Buca stradale
+            - Barriera architettonica
+            - Lampione spento
+            - Rifiuti abbandonati
+            - Verde non curato
+            - Graffiti
+          example: "Buca stradale"
+        descrizione:
+          type: string
+          example: "Buca in via Belenzani"
+        foto:
+          type: array
+          items:
+            type: string
+          example: ["/uploads/buca1.jpg"]
+        posizione:
+          type: object
+          properties:
+            type:
+              type: string
+              example: "Point"
+            coordinates:
+              type: array
+              items:
+                type: number
+              example: [11.12108, 46.06787]
+        circoscrizione:
+          type: string
+          enum:
+            - Gardolo
+            - Meano
+            - Bondone
+            - Sardagna
+            - Ravina-Romagnano
+            - Argentario
+            - Povo
+            - Mattarello
+            - Villazzano
+            - Oltrefersina
+            - San Giuseppe-Santa Chiara
+            - Centro storico-Piedicastello
+          example: "Centro storico-Piedicastello"
+        stato:
+          type: string
+          enum:
+            - Validata
+            - Assegnata
+            - In lavorazione
+            - Risolta
+          example: "Validata"
+        classePriorita:
+          type: string
+          enum:
+            - Critica
+            - Alta
+            - Media
+            - Bassa
+          example: "Alta"
+        dataInvio:
+          type: string
+          format: date-time
+          example: "2026-06-01T10:00:00.000Z"
+      required:
+        - id
+        - categoria
+        - descrizione
+        - posizione
+        - circoscrizione
+        - stato
+        - dataInvio
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "Parametro non valido"
+      required:
+        - error
