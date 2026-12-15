@@ -86,7 +86,87 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
 
+  /api/v1/auth/login:
+    post:
+      summary: Accesso con email e password
+      description: Autentica un utente con email e password e restituisce un JWT valido 8 ore e i dati dell'utente. Dopo 5 tentativi falliti l'account è bloccato per 15 minuti (RNF7). Nessuna autenticazione richiesta.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Accesso riuscito.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          description: Email o password mancanti o non stringhe.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Credenziali errate. Stesso messaggio per email inesistente e password sbagliata; anche il quinto tentativo errato risponde 401 (il blocco si applica dal tentativo successivo).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: Profilo non ancora attivato tramite il collegamento ricevuto via email.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '423':
+          description: Account bloccato per 15 minuti dopo 5 tentativi falliti (RNF7); i tentativi durante il blocco non sono contati e non lo prolungano.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Errore interno del server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/v1/auth/me:
+    get:
+      summary: Utente collegato
+      description: Restituisce i dati dell'utente associato al JWT nell'header Authorization.
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Dati dell'utente collegato.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Utente'
+        '401':
+          description: Token assente, non valido o scaduto.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          description: Errore interno del server.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
 components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     Segnalazione:
       type: object
@@ -170,6 +250,64 @@ components:
         - circoscrizione
         - stato
         - dataInvio
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          example: "anna@example.com"
+        password:
+          type: string
+          format: password
+          example: "Password-2026"
+      required:
+        - email
+        - password
+
+    Utente:
+      type: object
+      properties:
+        id:
+          type: string
+          example: "64a2f1c8e4b0000000000999"
+        nome:
+          type: string
+          example: "Anna"
+        cognome:
+          type: string
+          example: "Rossi"
+        email:
+          type: string
+          format: email
+          example: "anna@example.com"
+        ruolo:
+          type: string
+          enum:
+            - cittadino
+            - operatore
+            - ufficio_tecnico
+            - amministratore
+          example: "cittadino"
+      required:
+        - id
+        - nome
+        - cognome
+        - email
+        - ruolo
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+        utente:
+          $ref: '#/components/schemas/Utente'
+      required:
+        - token
+        - utente
 
     Error:
       type: object

@@ -73,7 +73,7 @@ segnalazioneSchema.index({ stato: 1, categoria: 1, circoscrizione: 1, classePrio
 ### Collezione e risposta dell'API
 - Il modello usa esplicitamente la collezione `segnalazioni` (terzo argomento di `mongoose.model`).
 - `autore` è salvato come ObjectId con `ref: "Utente"` ma non viene risolto con `populate`: US-05 non dipende dal modello Utente (collezione `utenti`, prevista da US-01).
-- `GET /api/v1/segnalazioni` restituisce solo i campi dello schema `Segnalazione` di `specs/mappa-segnalazioni/us-05-mappa/oas3.yaml`: `_id` diventa `id`, `autore` e `__v` sono esclusi.
+- `GET /api/v1/segnalazioni` restituisce solo i campi dello schema `Segnalazione` di `oas3.yaml`: `_id` diventa `id`, `autore` e `__v` sono esclusi.
 
 ---
 

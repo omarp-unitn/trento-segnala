@@ -1,7 +1,7 @@
 # Piano di Implementazione – US-01: Accesso con email e password (Issue #2)
 
 Riferimenti: RF1, RNF7, RNF8, RNF10, UC-01, AC-US01-01..03, CH-TS-03
-Fonti: `spec.md`, `oas3.yaml` (stessa cartella), `specs/accesso/intent.md`
+Fonti: `specs/accesso/us-01-accesso/spec.md`, `oas3.yaml`, `specs/accesso/intent.md`
 
 ## 1. Panoramica
 Accesso con email e password per i quattro ruoli, con hash `bcryptjs`, JWT di 8 ore, blocco per 15 minuti dopo 5 tentativi falliti, rifiuto dei profili non attivati, reindirizzamento per ruolo e protezione delle aree riservate lato server e lato client. Test prima del codice.
