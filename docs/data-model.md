@@ -1,12 +1,12 @@
-# Modello Dati – Trento Segnala (US-05)
+# Modello Dati – Trento Segnala (US-05 e US-01)
 
-Il presente documento descrive il modello dati implementato nel backend (`src/models/Segnalazione.js`) e condiviso tramite le costanti (`shared/constants.js`) in relazione alla User Story **US-05 (Mappa delle segnalazioni)**.
+Il presente documento descrive il modello dati implementato nel backend (`src/models/Segnalazione.js`, `src/models/Utente.js`) e condiviso tramite le costanti (`shared/constants.js`) in relazione alle User Story **US-05 (Mappa delle segnalazioni)** e **US-01 (Accesso con email e password)**.
 
 ---
 
 ## 1. Costanti Condivise (`shared/constants.js`)
 
-Le costanti di dominio definiscono i valori ammessi (enumerativi) per le segnalazioni, utilizzati sia dal database, sia dalle API, sia dal frontend:
+Le costanti di dominio definiscono i valori ammessi (enumerativi) per le segnalazioni e gli utenti, utilizzati sia dal database, sia dalle API, sia dal frontend:
 
 - **CATEGORIE** (BR-01):
   - `"Voragine o dissesto stradale grave"`
@@ -30,6 +30,9 @@ Le costanti di dominio definiscono i valori ammessi (enumerativi) per le segnala
 
 - **CLASSI** (BR-02):
   - `"Critica"`, `"Alta"`, `"Media"`, `"Bassa"`
+
+- **RUOLI** (US-01):
+  - `"cittadino"`, `"operatore"`, `"ufficio_tecnico"`, `"amministratore"`
 
 ---
 
@@ -62,7 +65,7 @@ classDiagram
 6. **`stato`**: `String`, obbligatorio, vincolato ai valori di `STATI`, con valore di default `"Inviata"`.
 7. **`classePriorita`**: `String`, vincolato ai valori di `CLASSI` (BR-02). Letta direttamente dal record (il calcolo automatico è previsto per successive user story, es. US-07).
 8. **`dataInvio`**: `Date`, con default `Date.now`.
-9. **`autore`**: `ObjectId` con riferimento al modello `"Utente"`, obbligatorio nello schema di persistenza ma escluso dalle proiezioni pubbliche della mappa per tutela della privacy (AC-US05-03). *Nota: Il modello Utente e la gestione dell'autenticazione saranno implementati nelle prossime user story.*
+9. **`autore`**: `ObjectId` con riferimento al modello `"Utente"`, obbligatorio nello schema di persistenza. Nelle query pubbliche di US-05 è escluso dalla proiezione per tutela della privacy; in US-01 fa riferimento al modello `Utente` senza utilizzo di `populate`.
 
 ### Indici sul Database:
 Per ottimizzare le query di ricerca e filtraggio combinato, lo schema definisce il seguente indice composto:
@@ -72,10 +75,47 @@ segnalazioneSchema.index({ stato: 1, categoria: 1, circoscrizione: 1, classePrio
 
 ### Collezione e risposta dell'API
 - Il modello usa esplicitamente la collezione `segnalazioni` (terzo argomento di `mongoose.model`).
-- `autore` è salvato come ObjectId con `ref: "Utente"` ma non viene risolto con `populate`: US-05 non dipende dal modello Utente (collezione `utenti`, prevista da US-01).
-- `GET /api/v1/segnalazioni` restituisce solo i campi dello schema `Segnalazione` di `specs/mappa-segnalazioni/us-05-mappa/oas3.yaml`: `_id` diventa `id`, `autore` e `__v` sono esclusi.
+- `autore` è salvato come ObjectId con `ref: "Utente"` ma non viene risolto con `populate`.
+- `GET /api/v1/segnalazioni` restituisce solo i campi dello schema `Segnalazione` di `oas3.yaml`: `_id` diventa `id`, `autore` e `__v` sono esclusi.
 
 ---
 
-## 3. Modelli Futuri
-- **`Utente`**: Previsto dalle prossime user story per la gestione dell'autenticazione e dell'anagrafica degli autori delle segnalazioni.
+## 3. Schema Mongoose: `Utente` (`src/models/Utente.js`)
+
+Il modello rappresenta l'utente del sistema (cittadino o personale comunale/amministratore) per la gestione dell'autenticazione e dei ruoli.
+
+```mermaid
+classDiagram
+    class Utente {
+        +ObjectId _id (esposto come id)
+        +String nome
+        +String cognome
+        +String email (univoca, lowercase)
+        +String passwordHash (select: false)
+        +String ruolo (Enum: RUOLI, default: "cittadino")
+        +Boolean attivo (default: false)
+        +Number tentativiFalliti (default: 0)
+        +Date bloccoFino (default: null)
+        +Date consensoPrivacy
+    }
+```
+
+### Dettaglio dei campi dello Schema:
+1. **`nome`**: `String`, obbligatorio, con `trim: true`.
+2. **`cognome`**: `String`, obbligatorio, con `trim: true`.
+3. **`email`**: `String`, obbligatorio, univoco (`unique: true`), convertito in minuscolo (`lowercase: true`) e con `trim: true`.
+4. **`passwordHash`**: `String`, obbligatorio, memorizzato come hash tramite `bcryptjs` con opzione `select: false` per evitare che venga mai restituito per errore dalle interrogazioni standard delle API.
+5. **`ruolo`**: `String`, obbligatorio, vincolato ai valori di `RUOLI` (`"cittadino"`, `"operatore"`, `"ufficio_tecnico"`, `"amministratore"`), con default `"cittadino"`.
+6. **`attivo`**: `Boolean`, con default `false` (diventa `true` con la conferma via email in US-02; i profili non attivati non possono effettuare il login).
+7. **`tentativiFalliti`**: `Number`, con default `0`, traccia i tentativi di accesso falliti consecutivi.
+8. **`bloccoFino`**: `Date`, con default `null`, indica la scadenza del blocco temporaneo di 15 minuti attivato dopo 5 tentativi falliti consecutivi (RNF7).
+9. **`consensoPrivacy`**: `Date`, memorizzato per tracciare l'accettazione della privacy (utilizzato in US-02).
+
+### Collezione e Dati di Prova:
+- Il modello utilizza la collezione `utenti` (`mongoose.model("Utente", utenteSchema, "utenti")`).
+- I dati di prova per i test e lo sviluppo sono definiti in `scripts/seed-utenti.js` (`preparaUtenti()`), includendo un cittadino attivo (`anna@example.com`), un operatore attivo (`operatore@comune.trento.it`) e un utente non attivo (`inattivo@example.com`), tutti protetti da password di prova (`Password-2026`).
+
+---
+
+## 4. Modelli Futuri
+- Ulteriori modelli di dominio previsti dalle prossime user story (es. notifiche, log operativi).

@@ -28,32 +28,17 @@
         <option v-for="circ in CIRCOSCRIZIONI" :key="circ" :value="circ">{{ circ }}</option>
       </select>
     </div>
-    <div>
-      <label>{{ $t('lingua') }}</label>
-      <select data-test="lingua" v-model="currentLocale">
-        <option value="it">Italiano</option>
-        <option value="en">English</option>
-      </select>
-    </div>
   </div>
 </template>
 
 <script>
-import { ref, reactive, watch } from 'vue'
-import { useI18n } from 'vue-i18n'
+import { reactive } from 'vue'
 import { CATEGORIE, STATI_VISIBILI, CLASSI, CIRCOSCRIZIONI } from '@shared/constants.js'
 
 export default {
   name: 'FilterBar',
   emits: ['cambia'],
   setup(props, { emit }) {
-    const { locale } = useI18n()
-    const currentLocale = ref(locale.value)
-
-    watch(currentLocale, (newLocale) => {
-      locale.value = newLocale
-    })
-
     const filters = reactive({
       categoria: '',
       stato: '',
@@ -77,7 +62,6 @@ export default {
       CLASSI,
       CIRCOSCRIZIONI,
       filters,
-      currentLocale,
       onFilterChange
     }
   }

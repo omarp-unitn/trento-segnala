@@ -48,3 +48,9 @@ export const CLASSI = [
   "Media",
   "Bassa"
 ];
+
+export const RUOLI = [
+  "cittadino", 
+  "operatore", 
+  "ufficio_tecnico", 
+  "amministratore"];

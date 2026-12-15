@@ -1,43 +1,45 @@
 <template>
   <div id="app">
-    <h1>Trento Segnala</h1>
-    <FilterBar @cambia="onFiltra" />
-    <MapView :filtri="filtri" @seleziona="onSeleziona" />
-    <DetailPanel v-if="selezionata" :segnalazione="selezionata" />
+    <header class="app-header">
+      <h1>Trento Segnala</h1>
+      <div class="header-controls">
+        <div class="auth-section">
+          <template v-if="!utenteCorrente">
+            <router-link to="/accesso" data-test="header-accedi">{{ $t('accesso.accedi') }}</router-link>
+          </template>
+          <template v-else>
+            <span data-test="header-utente-email">{{ utenteCorrente.email }}</span>
+            <button @click="esci" data-test="header-esci">{{ $t('accesso.esci') }}</button>
+          </template>
+        </div>
+        <LinguaSelector />
+      </div>
+    </header>
+    <router-view />
   </div>
 </template>
 
 <script>
-import { ref, reactive } from 'vue'
-import FilterBar from '@/components/FilterBar.vue'
-import MapView from '@/components/MapView.vue'
-import DetailPanel from '@/components/DetailPanel.vue'
+import LinguaSelector from '@/components/LinguaSelector.vue'
+import { sessioneCorrente, cancellaSessione } from '@/auth/sessione.js'
 
 export default {
   name: 'App',
-  components: {
-    FilterBar,  
-    MapView,
-    DetailPanel
-  },
+  components: { LinguaSelector },
   setup() {
-    const filtri = reactive({})
-    const selezionata = ref(null)
-
-    const onFiltra = (newFiltri) => {
-      Object.keys(filtri).forEach(k => delete filtri[k])
-      Object.assign(filtri, newFiltri)
+    return { sessioneCorrente }
+  },
+  computed: {
+    utenteCorrente() {
+      return this.sessioneCorrente?.utente ?? null
     }
-
-    const onSeleziona = (seg) => {
-      selezionata.value = seg
-    }
-
-    return {
-      filtri,
-      selezionata,
-      onFiltra,
-      onSeleziona
+  },
+  methods: {
+    esci() {
+      cancellaSessione()
+      if (this.$router.currentRoute.value.path !== '/') {
+        this.$router.push('/')
+      }
     }
   }
 }
@@ -47,5 +49,21 @@ export default {
 #app {
   font-family: Arial, sans-serif;
   margin: 20px;
+}
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+}
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+.auth-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 </style>
