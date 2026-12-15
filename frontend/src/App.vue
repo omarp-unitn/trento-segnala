@@ -1,44 +1,20 @@
 <template>
   <div id="app">
-    <h1>Trento Segnala</h1>
-    <FilterBar @cambia="onFiltra" />
-    <MapView :filtri="filtri" @seleziona="onSeleziona" />
-    <DetailPanel v-if="selezionata" :segnalazione="selezionata" />
+    <header class="app-header">
+      <h1>Trento Segnala</h1>
+      <LinguaSelector />
+    </header>
+    <router-view />
   </div>
 </template>
 
 <script>
-import { ref, reactive } from 'vue'
-import FilterBar from '@/components/FilterBar.vue'
-import MapView from '@/components/MapView.vue'
-import DetailPanel from '@/components/DetailPanel.vue'
+import LinguaSelector from '@/components/LinguaSelector.vue'
 
 export default {
   name: 'App',
   components: {
-    FilterBar,  
-    MapView,
-    DetailPanel
-  },
-  setup() {
-    const filtri = reactive({})
-    const selezionata = ref(null)
-
-    const onFiltra = (newFiltri) => {
-      Object.keys(filtri).forEach(k => delete filtri[k])
-      Object.assign(filtri, newFiltri)
-    }
-
-    const onSeleziona = (seg) => {
-      selezionata.value = seg
-    }
-
-    return {
-      filtri,
-      selezionata,
-      onFiltra,
-      onSeleziona
-    }
+    LinguaSelector
   }
 }
 </script>
@@ -47,5 +23,11 @@ export default {
 #app {
   font-family: Arial, sans-serif;
   margin: 20px;
+}
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
 }
 </style>
