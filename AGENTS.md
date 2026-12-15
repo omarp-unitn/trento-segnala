@@ -20,7 +20,8 @@ Questo file definisce le convenzioni, i vincoli e le linee guida per gli agenti 
 4. **Variabili d'ambiente**:
    - non aprire né leggere il file `.env`, che contiene credenziali; per i nomi delle variabili consulta `.env.example`;
    - il codice (server, test, script) carica `.env` a runtime con `dotenv.config()` senza argomenti; non caricare mai `.env.example` dal codice;
-   - test e script che scrivono o cancellano dati usano solo `DB_URL_TEST`, senza fallback su `DB_URL` o localhost.
+   - test e script che scrivono o cancellano dati usano solo `DB_URL_TEST`, senza fallback su `DB_URL` o localhost;
+   - nessun valore di riserva nel codice per segreti e credenziali (es. `process.env.SUPER_SECRET || "..."`): se la variabile manca, l'operazione risponde 500 con messaggio generico e non usa un valore scritto nel codice.
 5. **Dipendenze**: non aggiungere dipendenze non elencate nella spec o nel plan e non cambiare le versioni di quelle esistenti; se ne serve una nuova, fermati e chiedi.
 
 ---
@@ -51,7 +52,8 @@ Quando ti viene chiesto di eseguire un task di un `plan.md`:
 - non modificare i test esistenti: il codice si adatta ai test, non il contrario;
 - non aggiungere dipendenze né cambiare versioni rispetto alla spec;
 - non eseguire comandi che dipendono dalla rete o dal carico (test di carico, seed) se il task non lo chiede esplicitamente;
-- alla fine esegui i comandi di verifica indicati nel task e riporta l'output; elenca i file creati o modificati e ogni decisione presa che non era scritta nella spec o nel plan.
+- alla fine esegui i comandi di verifica indicati nel task e riporta l'output; elenca i file creati o modificati e ogni decisione presa che non era scritta nella spec o nel plan;
+- prima di dichiarare concluso un task, verifica che ogni file elencato sia stato creato o modificato come indica il contratto.
 
 ---
 
