@@ -71,7 +71,18 @@ Inoltre:
 
 ---
 
-## 6. Comandi
+## 6. Aggiornamento della Documentazione (`docs/`)
+
+- I documenti di `docs/` descrivono l'intero sistema: aggiornali in modo **incrementale**. Aggiungi o modifica solo le parti che riguardano la user story corrente; non riscrivere, riassumere o togliere il contenuto delle user story precedenti.
+- Prima di scrivere, leggi il documento esistente e il codice che descrivi; ogni affermazione deve corrispondere al codice (nomi, percorsi, ordine dei controlli, codici di risposta, ruoli ammessi).
+- Mantieni la struttura e la numerazione delle sezioni esistenti; le parti nuove vanno nelle sezioni indicate dal plan.
+- I diagrammi Mermaid si aggiornano aggiungendo nodi e collegamenti; i componenti già presenti restano. Le etichette con caratteri speciali vanno tra virgolette.
+- Non descrivere come esistenti funzionalità previste da user story future.
+- Alla fine mostra `git diff --stat docs/` e indica ogni riga rimossa e il motivo.
+
+---
+
+## 7. Comandi
 
 - `npm test` (radice): test di accettazione del backend su `DB_URL_TEST`.
 - `npm run test:load` (radice): test di carico; non eseguirlo, lo lancia il team.
@@ -80,7 +91,7 @@ Inoltre:
 
 ---
 
-## 7. Dove Trovare Requisiti e Artefatti
+## 8. Dove Trovare Requisiti e Artefatti
 
 - **Requisiti strutturati, attori, RF, RNF, UC, BR e Product Backlog**: `docs/requirements.md`.
 - **Intent, spec, contratto API e plan di ogni User Story**: `specs/<epic>/intent.md`, `specs/<epic>/<us-id>-<nome>/spec.md`, `oas3.yaml`, `plan.md`.
@@ -90,7 +101,7 @@ Inoltre:
 
 ---
 
-## 8. Convenzioni per la Citazione degli Identificatori
+## 9. Convenzioni per la Citazione degli Identificatori
 
 Nei messaggi, nei task, nei piani e nei commenti di codice, utilizzare sempre i prefissi standard definiti in D1:
 

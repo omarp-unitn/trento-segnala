@@ -91,9 +91,25 @@ Accesso con email e password per i quattro ruoli, con hash `bcryptjs`, JWT di 8 
 - AC: AC-US01-01, AC-US01-02, AC-US01-03.
 
 ### Task 9 – Documentazione
-- File: `docs/data-model.md`, `docs/architecture.md`
-- Contenuto: modello Utente (collezione `utenti`, campi, `passwordHash` mai esposto); endpoint di autenticazione, middleware, JWT, sessione in `sessionStorage`, rotte e guardia del frontend; dipendenze nuove.
-- Verifica: le affermazioni corrispondono al codice.
+- File: `docs/data-model.md`, `docs/architecture.md` (aggiornamento incrementale, sezione 6 di AGENTS.md: il contenuto di US-05 resta invariato)
+- Contratto:
+  - `docs/data-model.md`: aggiungere una sezione "Utente" dopo quella della segnalazione, con:
+    - campi e tipi di `src/models/Utente.js`, collezione `utenti`, email univoca in minuscolo;
+    - `passwordHash` (bcryptjs) con `select: false`, mai restituito dalle API;
+    - ruoli da `RUOLI` in `shared/constants.js`;
+    - `tentativiFalliti` e `bloccoFino` per il blocco di 15 minuti dopo 5 tentativi (RNF7);
+    - `consensoPrivacy` indicato come usato da US-02;
+    - dati di prova in `scripts/seed-utenti.js`;
+    - `autore` della segnalazione fa riferimento a Utente, senza `populate`.
+  - `docs/architecture.md`:
+    - titolo e introduzione: "US-05 e US-01";
+    - diagramma: aggiungere `src/routes/auth.js`, `src/middleware/auth.js`, `src/models/Utente.js`, `router/index.js`, `LinguaSelector.vue`, `MappaView.vue` (che contiene FilterBar, MapView, DetailPanel), `LoginView.vue`, le tre viste delle aree, `auth/sessione.js`;
+    - sezione backend: descrizione del login con i controlli nell'ordine di `src/routes/auth.js` e i codici 400, 401, 403, 423; messaggio 401 unico e hash fittizio per le email inesistenti; JWT HS256 di 8 ore con `SUPER_SECRET`, senza segreto di riserva; `/me`; middleware `autenticazione` e `richiediRuolo`;
+    - test e script: `tests/auth.test.js` (solo collezione `utenti`), `scripts/seed-utenti.js` (`preparaUtenti()` per i test, `seedUtenti()` sul database di sviluppo `DB_URL`);
+    - sezione frontend: `App.vue` con intestazione; rotte e guardia (ogni area riservata solo per il proprio ruolo); `MappaView`; `sessione.js` con `sessionStorage` e `sessioneCorrente`; `LoginView` con messaggi tradotti nel client in base al codice; `LinguaSelector`; nuovi test `sessione.spec.js`, `router.spec.js`, `LoginView.spec.js`;
+    - configurazione: aggiungere `SUPER_SECRET`, le dipendenze `bcryptjs`, `jsonwebtoken`, `vue-router` e il contratto delle API in `oas3.yaml` nella radice;
+    - decisioni: aggiungere quelle di US-01 (solo email e password, CH-TS-03; un ruolo per utente; account del personale da seed; nessun logout lato server; la guardia controlla il ruolo salvato, il server verifica il token).
+- Verifica: `git diff docs/ | grep '^-' | grep -v '^---'` mostra solo le righe sostituite intenzionalmente (titolo, diagramma, righe di `app.js` e delle variabili d'ambiente); nessuna sezione di US-05 rimossa.
 
 ### Task 10 – Verifica finale
 - `npm test` (radice) e `cd frontend && npm test && npm run build`.
