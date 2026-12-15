@@ -55,6 +55,7 @@ I campi per il collegamento di attivazione saranno aggiunti da US-02.
 - Autenticazione: header `Authorization: Bearer <token>`.
 - 200: `{ id, nome, cognome, email, ruolo }` dell'utente del token.
 - 401: token assente, non valido o scaduto.
+- 500: Errore interno del server.
 - Serve al frontend per verificare il token salvato e rende verificabile il middleware.
 
 ### Middleware `src/middleware/auth.js`
